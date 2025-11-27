@@ -1,0 +1,65 @@
+generator client {  
+  provider = "prisma-client-js"  
+}  
+
+datasource db {  
+  provider = "postgresql"  
+  url      = env("DATABASE_URL")  
+}  
+
+model User {  
+  id         String   @id @default(cuid())  
+  email      String   @unique  
+  password   String  
+  name       String?  
+  role       String   @default("driver")  
+  createdAt  DateTime @default(now())  
+  updatedAt  DateTime @updatedAt  
+  platforms  Platform[] @relation("UserPlatforms")  
+  sessions   Session[]  
+}  
+
+model Platform {  
+  id          String   @id @default(cuid())  
+  name        String  
+  ownerId     String  
+  owner       User     @relation(fields: [ownerId], references: [id], name: "UserPlatforms")  
+  createdAt   DateTime @default(now())  
+  updatedAt   DateTime @updatedAt  
+  lastResetAt DateTime?  
+  trips       Trip[]  
+}  
+
+model Trip {  
+  id           String   @id @default(cuid())  
+  platformId   String  
+  platform     Platform @relation(fields: [platformId], references: [id])  
+  riderName    String?  
+  originLat    Float  
+  originLng    Float  
+  destLat      Float  
+  destLng      Float  
+  status       TripStatus @default(PLANNED)  
+  startedAt    DateTime?  
+  arrivedAt    DateTime?  
+  finishedAt   DateTime?  
+  createdAt    DateTime @default(now())  
+  updatedAt    DateTime @updatedAt  
+}  
+
+enum TripStatus {  
+  PLANNED  
+  ENROUTE  
+  ARRIVED  
+  FINISHED  
+  CANCELLED  
+}  
+
+model Session {  
+  id         String   @id @default(cuid())  
+  userId     String  
+  user       User     @relation(fields: [userId], references: [id])  
+  token      String  
+  createdAt  DateTime @default(now())  
+  expiresAt  DateTime  
+}
